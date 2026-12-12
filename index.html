@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кнопки в кнопках</title>
+<meta name="claude:search" content="Шуточный лабиринт из кнопок: каждая кнопка открывает новые кнопки. В одном из тупиков спрятана секретная надпись. Яркие объёмные кнопки, игра на поиск.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8ecff;--ink:#17163a;--edge:#17163a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14132b;--ink:#eef0ff;--edge:#000}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14132b;--ink:#eef0ff;--edge:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,sans-serif;font-weight:500}
+main{max-width:520px;margin:auto;padding:24px 16px}
+h1{font-size:2rem;margin:0 0 8px;font-weight:800}
+p{margin:0 0 20px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{font:inherit;font-size:1.1rem;cursor:pointer;border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 var(--edge);color:#17163a;background:#fff;padding:26px 8px}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.nav{display:flex;gap:12px;margin-top:28px}
+.nav button{flex:1;padding:12px}
+.msg{grid-column:1/-1;text-align:center;font-size:1.5rem;font-weight:800;padding:40px 12px;border:3px dashed var(--ink);border-radius:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Кнопки в кнопках</h1>
+<p id="where"></p>
+<div id="grid"></div>
+<div class="nav"><button id="back">Назад</button><button id="home">В начало</button></div>
+</main>
+<script>
+const sizes=[6,5,4,3], colors=['#ffd23f','#ff7aa2','#5ee6b5','#7cc6ff','#c7a4ff','#ff9f5a'];
+const secret=sizes.map(n=>Math.floor(Math.random()*n)).join('');
+const dead=['Тут пусто. Вернись назад','Тупик!','Не туда, ищи дальше','Здесь только пыль','Почти... но нет'];
+let path=[];
+function draw(){
+  const d=path.length, grid=document.getElementById('grid');
+  grid.textContent='';
+  document.getElementById('where').textContent=d?'Уровень '+(d+1)+': '+path.map(i=>i+1).join(' › '):'Жми на любую. Внутри есть ещё.';
+  if(d<sizes.length){
+    for(let i=0;i<sizes[d];i++){
+      const b=document.createElement('button');
+      b.textContent='Кнопка '+[...path,i].map(x=>x+1).join('.');
+      b.style.background=colors[(i+d)%colors.length];
+      b.onclick=()=>{path.push(i);draw()};
+      grid.append(b);
+    }
+  }else{
+    const m=document.createElement('div');
+    m.className='msg';
+    m.textContent=path.join('')===secret?'если ты сюда дошел то ты лох':dead[path.reduce((a,b)=>a+b,0)%dead.length];
+    grid.append(m);
+  }
+  document.getElementById('back').disabled=document.getElementById('home').disabled=!d;
+}
+document.getElementById('back').onclick=()=>{path.pop();draw()};
+document.getElementById('home').onclick=()=>{path=[];draw()};
+draw();
+</script>
+</body>
+</html>
